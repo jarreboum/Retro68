@@ -7,7 +7,7 @@ function(add_application name)
 
     set(options DEBUGBREAK CONSOLE)
     set(oneValueArgs TYPE CREATOR)
-    set(multiValueArgs FILES MAKEAPPL_ARGS)
+    set(multiValueArgs FILES MAKEAPPL_ARGS REZ_FLAGS)
 
     cmake_parse_arguments(ARGS "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN} )
 
@@ -34,7 +34,7 @@ function(add_application name)
             set(rsrc_file "${CMAKE_CURRENT_BINARY_DIR}/${rsrc_file}.rsrc.bin")
             add_custom_command(
                 OUTPUT ${rsrc_file}
-                COMMAND ${REZ} ${REZ_FLAGS} ${abspath} ${rez_include_options} -o ${rsrc_file}
+                COMMAND ${REZ} ${REZ_FLAGS} ${ARGS_REZ_FLAGS} ${abspath} ${rez_include_options} -o ${rsrc_file}
                 DEPENDS ${abspath})
             list(APPEND rsrc_files "${rsrc_file}")
             list(APPEND rez_files "${abspath}")
@@ -157,13 +157,14 @@ endif()
 #   EXPORTS <file>         an export list, instead of KIND
 #   LINKER_SCRIPT <file>   instead of Retro68's ndrv.lds
 #   CFRAG_NAME <name>      the fragment's name; default <name>
+#   REZ_FLAGS <flag>...    extra options for Rez when compiling each .r file
 #   TYPE, CREATOR          default 'ndrv', '????'
 # .r, .rsrc and .rsrc.bin files among the sources go into the resource
 # fork, as with add_application().
 function(add_ndrv name)
 
     set(oneValueArgs KIND EXPORTS LINKER_SCRIPT CFRAG_NAME TYPE CREATOR)
-    set(multiValueArgs FILES)
+    set(multiValueArgs FILES REZ_FLAGS)
 
     cmake_parse_arguments(ARGS "" "${oneValueArgs}" "${multiValueArgs}" ${ARGN} )
 
@@ -223,7 +224,7 @@ function(add_ndrv name)
             set(rsrc_file "${CMAKE_CURRENT_BINARY_DIR}/${rsrc_file}.rsrc.bin")
             add_custom_command(
                 OUTPUT ${rsrc_file}
-                COMMAND ${REZ} ${abspath} ${rez_include_options} -o ${rsrc_file}
+                COMMAND ${REZ} ${ARGS_REZ_FLAGS} ${abspath} ${rez_include_options} -o ${rsrc_file}
                 DEPENDS ${abspath})
             list(APPEND rsrc_files "${rsrc_file}")
             list(APPEND rez_files "${abspath}")
